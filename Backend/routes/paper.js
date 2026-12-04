@@ -7,16 +7,16 @@ import path from "path"
 
 const router = express.Router()
 
-    const storage = multer.diskStorage({
-        destination: function (req, file, cb) {
-            cb(null, path.resolve('public/uploads'))
-        },
-        filename: function (req, file, cb) {
-            cb(null, `${Date.now()}-${file.originalname}`)
-        }
-    })
+const storage = multer.diskStorage({
+    destination: function (req, file, cb) {
+        cb(null, path.resolve('public/uploads'))
+    },
+    filename: function (req, file, cb) {
+        cb(null, `${Date.now()}-${file.originalname.replace(/[\s,]+/g, "-")}`)
+    }
+})
 
-    const upload = multer({ storage: storage })
+const upload = multer({ storage: storage })
 
 router.get("/", handleFindAllPapers)
 

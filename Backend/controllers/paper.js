@@ -5,9 +5,7 @@ import multer from "multer"
 export const handleFindAllPapers = async (req, res) => {
     try {
         const queryParams = req.query
-        console.log(queryParams)
         let papers = null
-        // console.log(queryParams)
         if (queryParams) {
             papers = await Paper.find(queryParams)
         } else {
@@ -42,7 +40,6 @@ export const handleCreatePaper = async (req, res) => {
     if (authHeader.startsWith('Bearer')) {
         const token = authHeader.split(' ')[1]
         user = verifyToken(token)
-        console.log("user", user.data)
         if (!user) {
             return res.json({ msg: "login required" })
         }
@@ -54,10 +51,15 @@ export const handleCreatePaper = async (req, res) => {
         filesPath.push(`/uploads/${file.filename}`)
     })
     try {
+        // const paper = await Paper.create({
+        //     ...body,
+        //     "uploadedBy": JSON.stringify(user.data),
+        //     "paperUrl": JSON.stringify(filesPath)
+        // })
         const paper = await Paper.create({
             ...body,
-            "uploadedBy": JSON.stringify(user.data),
-            "paperUrl": JSON.stringify(filesPath)
+            "uploadedBy": user.data,
+            "paperUrl": filesPath
         })
         return res.status(201).json({
             success: true,

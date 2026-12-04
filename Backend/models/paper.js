@@ -23,7 +23,7 @@ const paperSchema = new mongoose.Schema({
         required: true
     },
     paperUrl: {
-        type: String,
+        type: [String],
         required: true
     },
     uploadedBy: {
