@@ -1,6 +1,11 @@
 import { verifyToken } from "../services/auth.js"
 import Paper from "../models/paper.js"
 import multer from "multer"
+import {v2 as cloudinary} from "cloudinary"
+
+cloudinary.config({
+  secure: true
+})
 
 export const handleFindAllPapers = async (req, res) => {
     try {
@@ -46,20 +51,18 @@ export const handleCreatePaper = async (req, res) => {
     }
     const body = req.body
     const files = req.files
-    const filesPath = []
-    files.forEach((file) => {
-        filesPath.push(`/uploads/${file.filename}`)
-    })
     try {
-        // const paper = await Paper.create({
-        //     ...body,
-        //     "uploadedBy": JSON.stringify(user.data),
-        //     "paperUrl": JSON.stringify(filesPath)
-        // })
+        // UPLOAD TO CLOUDINARY
+        const cloudinaryUploads = await Promise.all(files.map(async (file) => {
+            const result = await cloudinary.uploader.upload(`public/uploads/${file.filename}`)
+            return result.secure_url
+        }))
+        console.log(cloudinaryUploads)
+        // WRITE IN DB
         const paper = await Paper.create({
             ...body,
             "uploadedBy": user.data,
-            "paperUrl": filesPath
+            "paperUrl": cloudinaryUploads
         })
         return res.status(201).json({
             success: true,
@@ -68,7 +71,7 @@ export const handleCreatePaper = async (req, res) => {
         })
     } catch (err) {
         console.error("network error:", err)
-        return res.status(201).json({
+        return res.status(500).json({
             success: false,
             message: "Something went wrong.",
         })

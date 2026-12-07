@@ -4,8 +4,23 @@ import Paper from "../models/paper.js"
 import { handleCreatePaper, handleFindAllPapers } from "../controllers/paper.js"
 import multer from "multer"
 import path from "path"
+import fs from "node:fs/promises"
 
 const router = express.Router()
+
+// check if a public/uploads directory exists, if not create it
+const isPathExist = async (filePath) => {
+    try {
+        await fs.access(filePath)
+        return true
+    } catch (err) {
+        await fs.mkdir(filePath, { recursive: true })
+    }
+}
+
+(async () => {
+    await isPathExist("public/uploads")
+})()
 
 const storage = multer.diskStorage({
     destination: function (req, file, cb) {
