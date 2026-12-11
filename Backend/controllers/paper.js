@@ -12,9 +12,9 @@ export const handleFindAllPapers = async (req, res) => {
         const queryParams = req.query
         let papers = null
         if (queryParams) {
-            papers = await Paper.find(queryParams)
+            papers = await Paper.find({...queryParams, approved: true})
         } else {
-            papers = await Paper.find({})
+            papers = await Paper.find({approved: true})
         }
         if (!papers || papers.length <= 0) {
             return res.json({

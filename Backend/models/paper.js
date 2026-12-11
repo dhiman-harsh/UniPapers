@@ -29,6 +29,10 @@ const paperSchema = new mongoose.Schema({
     uploadedBy: {
         type: String,
         ref: "users",
+    },
+    approved: {
+        type: Boolean,
+        default: false
     }
 }, { timestamps: true })
 
