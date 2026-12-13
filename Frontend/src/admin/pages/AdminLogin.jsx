@@ -1,13 +1,16 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useContext } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   User, Lock, Eye, EyeOff, Loader2, ShieldAlert, ArrowLeft,
 } from 'lucide-react'
+import { AdminContext } from '../context/AdminContextProvider.jsx'
+
 
 export default function AdminLogin() {
+  const { admin, adminLogin, adminLogout } = useContext(AdminContext)
   const navigate = useNavigate()
 
-  const [username, setusername] = useState('')
+  const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
@@ -29,17 +32,28 @@ export default function AdminLogin() {
 
     setLoading(true)
     try {
-      // 🔌 Replace this with your real admin auth call.
-      // const res = await api.post('/admin/login', { username, password })
-      // await login(res.data.token)  // update your auth context
-      await new Promise((r) => setTimeout(r, 800)) // simulated latency
-
-      // Fake failure for demo — remove when wiring the API:
-      if (password !== 'admin123') {
-        throw new Error('Invalid username or password.')
+      // await new Promise((r) => setTimeout(r, 800))
+      // api call
+      const payload = {
+        username: username,
+        password: password
       }
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/admin`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(payload)
+      })
 
-      navigate('/admin', { replace: true })
+      const result = await response.json()
+      if (result.success) {
+        adminLogin(result.id)
+        console.log(admin, typeof admin)
+        if(admin) {
+          navigate('/admin', { replace: true })
+        }
+      }
     } catch (err) {
       setError(err.message || 'Something went wrong. Please try again.')
     } finally {
@@ -96,7 +110,7 @@ export default function AdminLogin() {
                   type="username"
                   autoComplete="username"
                   value={username}
-                  onChange={(e) => setusername(e.target.value)}
+                  onChange={(e) => setUsername(e.target.value)}
                   placeholder="Enter your username"
                   className="w-full rounded-lg border border-slate-200 bg-white py-2.5 pl-10 pr-3 text-sm text-slate-800 outline-none transition-colors placeholder:text-slate-400 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100"
                   disabled={loading}
