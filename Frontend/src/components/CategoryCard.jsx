@@ -1,27 +1,51 @@
 import { Link } from "react-router-dom"
+import { ArrowUpRight } from "lucide-react"
 
-const CategoryCard = ({ icon, title, subtitle, program, course }) => {
-    let url = null
-    if (program && course) {
-        url = `/papers?program=${program}&course=${course}`
-    } else if (program) {
-        url = `/papers?program=${program}`
-    } else if (course) {
-        url = `/papers?course=${course}`
-    } else {
-        url = `/papers`
-    }
+// /**
+//  * @param {string} abbr  - Course abbreviation, e.g. "BA", "BCA"
+//  * @param {string} name  - Full form, e.g. "Bachelor of Arts"
+//  * @param {string} [to]  - Optional link. Card is clickable only if provided.
+//  * @param {number} [count] - Optional paper count, shown at bottom.
+//  */
+const CategoryCard = ({ abbr, name, to, count }) => {
+  const content = (
+    <>
+      <div className="flex items-start justify-between gap-3">
+        <span className="text-2xl font-semibold tracking-tight text-slate-900">
+          {abbr}
+        </span>
+        {to && (
+          <ArrowUpRight
+            size={16}
+            strokeWidth={2}
+            className="mt-1 shrink-0 text-slate-300 group-hover:text-blue-600"
+          />
+        )}
+      </div>
+
+      <p className="mt-1 text-sm text-slate-500">{name}</p>
+
+      {/* {count !== undefined && (
+        <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400">
+          {count} {count === 1 ? "paper" : "papers"}
+        </p>
+      )} */}
+    </>
+  )
+
+  const baseClass =
+    "group flex flex-col border border-slate-200 border-l-4 border-l-blue-600 bg-white p-5 rounded-lg " +
+    (to ? "hover:border-slate-300 hover:border-l-blue-700" : "")
+
+  if (to) {
     return (
-        <Link to={url} class="flex items-start rounded-lg border border-gray-300 px-4 pt-4 h-30 bg-neutral-100 cursor-pointer hover:border-gray-400">
-            <svg class="me-2 h-4 w-4 shrink-0 text-gray-900 dark:text-white mt-2" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
-                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16.872 9.687 20 6.56 17.44 4 4 17.44 6.56 20 16.873 9.687Zm0 0-2.56-2.56M6 7v2m0 0v2m0-2H4m2 0h2m7 7v2m0 0v2m0-2h-2m2 0h2M8 4h.01v.01H8V4Zm2 2h.01v.01H10V6Zm2-2h.01v.01H12V4Zm8 8h.01v.01H20V12Zm-2 2h.01v.01H18V14Zm2 2h.01v.01H20V16Z"></path>
-            </svg>
-            <div>
-                <span class="text-lg font-medium">{title}</span>
-                <p className="text-gray-900" >{subtitle}</p>
-            </div>
-        </Link>
+      <Link to={to} className={baseClass}>
+        {content}
+      </Link>
     )
+  }
+
+  return <div className={baseClass}>{content}</div>
 }
 
 export default CategoryCard

@@ -15,9 +15,9 @@ const Papers = () => {
         (async () => {
             try {
                 let res = null
-                if(program && course) {
+                if (program && course) {
                     res = await fetch(`${import.meta.env.VITE_API_URL}/paper?program=${program}&course=${course}`)
-                } else if(program) {
+                } else if (program) {
                     res = await fetch(`${import.meta.env.VITE_API_URL}/paper?program=${program}`)
                 } else if (course) {
                     res = await fetch(`${import.meta.env.VITE_API_URL}/paper?course=${course}`)
@@ -41,9 +41,13 @@ const Papers = () => {
                 <div className="flex flex-col flex-1">
                     {data.success ?
                         <div className="gap-4 grid lg:grid-cols-4 md:grid-cols-3 sm:grid-cols-2 grid-cols-1">
+                            <PaperCard title="Computer Networks" program="BCA" course="other" semester="5" year="2026" linkTo="/papers/paper123" />
+                            <PaperCard title="Logical Organization of computer" program="BCA" course="other" semester="1" year="2024" linkTo="/papers/paper123" />
+                            <PaperCard title="Indian Polity - I" program="BCA" course="MDC" semester="1" year="2024" linkTo="/papers/paper123" />
                             {papers?.map((paper, idx) => {
                                 return (
-                                    <PaperCard paperId={paper._id} subjectName={paper.subjectName} program={paper.program} semester={paper.semester} course={paper.course} year={paper.year} createdBy={paper.uploadedBy} key={idx} />
+                                    // <PaperCard paperId={paper._id} subjectName={paper.subjectName} program={paper.program} semester={paper.semester} course={paper.course} year={paper.year} createdBy={paper.uploadedBy} key={idx} />
+                                    <PaperCard title={subjectName} program={paper.program} course={paper.course} semester={paper.semester} year={paper.year} linkTo={`/papers/${paper._id}`} />
                                 )
                             })}
                         </div> :

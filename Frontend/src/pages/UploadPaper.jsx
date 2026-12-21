@@ -10,7 +10,7 @@ const UploadPaper = () => {
     const [semester, setSemester] = useState()
     const [year, setYear] = useState()
     const [files, setFiles] = useState()
-    const [createdBy, setCreatedBy] = useState({ fullName: user.fullName, _id: user._id })
+    // const [createdBy, setCreatedBy] = useState({ fullName: user.fullName, _id: user._id })
 
     const [isSubmitted, setIsSubmitted] = useState(true)
 
@@ -41,7 +41,7 @@ const UploadPaper = () => {
         formData.append("course", course.toLowerCase())
         formData.append("semester", semester)
         formData.append("year", year)
-        formData.append("createdBy", createdBy)
+        formData.append("createdBy", "guest")
 
         try {
             const response = await fetch(`${import.meta.env.VITE_API_URL}/paper/upload`, {
