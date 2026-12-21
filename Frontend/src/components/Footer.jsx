@@ -14,6 +14,9 @@ const Footer = () => {
                         <a href="https://www.linkedin.com/in/dhiman-harsh" target="_blank" className="hover:underline">Contact</a>
                     </li>
                     <li>
+                        <Link to="/admin" className="hover:underline">Admin</Link>
+                    </li>
+                    <li>
                         <a href="https://github.com/dhiman-harsh" target="_blank" className="hover:underline">Developer</a>
                     </li>
                 </ul>

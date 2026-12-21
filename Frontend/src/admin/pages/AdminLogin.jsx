@@ -16,11 +16,6 @@ export default function AdminLogin() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
-  const isLoggedIn = false
-  useEffect(() => {
-    if (isLoggedIn) navigate('/admin', { replace: true })
-  }, [isLoggedIn, navigate])
-
   async function handleSubmit(e) {
     e.preventDefault()
     setError('')
@@ -48,11 +43,9 @@ export default function AdminLogin() {
 
       const result = await response.json()
       if (result.success) {
+        localStorage.setItem("sessionId", result.id)
         adminLogin(result.id)
-        console.log(admin, typeof admin)
-        if(admin) {
-          navigate('/admin', { replace: true })
-        }
+        navigate("/admin", { replace: true })
       }
     } catch (err) {
       setError(err.message || 'Something went wrong. Please try again.')

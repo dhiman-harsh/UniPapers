@@ -1,10 +1,11 @@
-import { useState } from 'react'
-import { Outlet, NavLink } from 'react-router-dom'
+import { useContext, useState } from 'react'
+import { Outlet, NavLink, Navigate } from 'react-router-dom'
 import {
   LayoutDashboard, FileText, Users, Settings, LogOut,
   Menu, X, Search, Bell,
 } from 'lucide-react'
 import logo from '../../../public/unipapers-ulogo.png'
+import { AdminContext } from '../context/AdminContextProvider.jsx'
 
 const navItems = [
   { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
@@ -14,7 +15,13 @@ const navItems = [
 ]
 
 const AdminLayout = () => {
+  const {admin, adminLogin, adminLogout} = useContext(AdminContext)
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  const handleLogout = (e) => {
+    e.preventDefault()
+    adminLogout()
+    navigate('/admin/login', { replace: true })
+  }
 
   return (
     <div className="flex h-screen bg-slate-50">
@@ -71,7 +78,7 @@ const AdminLayout = () => {
         </nav>
 
         <div className="border-t border-slate-800 p-3">
-          <button className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-400 hover:bg-slate-800 hover:text-white">
+          <button className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-400 hover:bg-slate-800 hover:text-white" onClick={handleLogout}>
             <LogOut size={18} /> Logout
           </button>
         </div>
@@ -107,11 +114,11 @@ const AdminLayout = () => {
             </button>
             <div className="flex items-center gap-3 border-l border-slate-200 pl-3">
               <div className="hidden text-right sm:block">
-                <p className="text-sm font-medium text-slate-800">Harsh Dhiman</p>
-                <p className="text-xs text-slate-500">admin.unipapers@gmail.com</p>
+                {/* <p className="text-sm font-medium text-slate-800">Harsh Dhiman</p>
+                <p className="text-xs text-slate-500">admin.unipapers@gmail.com</p> */}
               </div>
               <div className="flex h-9 w-9 items-center justify-center rounded-full bg-indigo-500 text-sm font-semibold text-white">
-                H
+                A
               </div>
             </div>
           </div>

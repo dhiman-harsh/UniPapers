@@ -4,13 +4,13 @@ export const AdminContext = createContext()
 
 const AdminContextProvider = ({ children }) => {
     const [admin, setAdmin] = useState(null)
-    const adminLogin = (data) => {
-        localStorage.setItem("sessionId", data.id)
-        setAdmin(data)
+    const adminLogin = (id) => {
+        localStorage.setItem("sessionId", id)
+        setAdmin(id)
     }
-    const adminLogout = (data = null) => {
-        data ? localStorage.removeItem(data.id) : null
-        setAdmin()
+    const adminLogout = () => {
+        localStorage.removeItem("sessionId")
+        setAdmin(null)
     }
 
     const value = {admin, adminLogin, adminLogout}
