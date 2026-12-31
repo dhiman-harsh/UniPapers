@@ -1,61 +1,58 @@
-import { useContext, useState } from "react"
-import { Link, useNavigate } from "react-router-dom"
-import { authContext } from "../../context/Auth"
+import { useContext, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { authContext } from '../../context/Auth.jsx'
 
-const Login = () => {
-    const { saveToken } = useContext(authContext)
+export default function Login() {
+  const { login, loginWithGoogle, loading } = useContext(authContext)
+  const navigate = useNavigate()
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState('')
 
-    const navigate = useNavigate()
-    const [isSubmitted, setIsSubmitted] = useState(true)
-    const [email, setEmail] = useState()
-    const [password, setPassword] = useState()
-    const handleLogin = async (e) => {
-        e.preventDefault()
-        setIsSubmitted(false)
-        if (email && password) {
-            try {
-                const response = await fetch(`${import.meta.env.VITE_API_URL}/user/login`, {
-                    method: "POST",
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({ email, password })
-                })
-                const data = await response.json()
-                if (response.ok && data.token) {
-                    saveToken(data.token)
-                    setEmail('')
-                    setPassword('')
-                    setIsSubmitted(true)
-                    navigate("/")
-                }
-            } catch (error) {
-                console.error(error)
-                setEmail('')
-                setPassword('')
-                setIsSubmitted(true)
-            }
-        }
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    setError('')
+    try {
+      await login({ email: email.trim(), password })
+      navigate('/profile', { replace: true })
+    } catch (err) {
+      setError(err.message)
     }
-    return (
-        <div className="flex-1 flex flex-col gap-4 justify-center items-center">
-            <h1 className="text-2xl md:text-3xl font-semibold">Welcome back!</h1>
-            <form className="w-full px-8 md:px-0 max-w-md md:mx-auto" onSubmit={handleLogin}>
-                <div className="relative z-0 w-full mb-5 group">
-                    <input value={email} onChange={e => setEmail(e.target.value)} type="email" name="email" id="floating_text" className="block py-2.5 px-0 w-full text-sm text-heading bg-transparent border-0 border-b-2 border-default-medium appearance-none focus:outline-none focus:ring-0 focus:border-brand peer" placeholder=" " required />
-                    <label htmlFor="floating_text" className="absolute text-sm text-body duration-300 transform -translate-y-6 scale-75 top-3 -z-10 origin-[0] peer-focus:start-0 peer-focus:text-fg-brand peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-6 rtl:peer-focus:translate-x-1/4 rtl:peer-focus:left-auto">Email</label>
-                </div>
-                <div className="relative z-0 w-full mb-5 group">
-                    <input value={password} onChange={e => setPassword(e.target.value)} type="password" name="password" id="floating_text" className="block py-2.5 px-0 w-full text-sm text-heading bg-transparent border-0 border-b-2 border-default-medium appearance-none focus:outline-none focus:ring-0 focus:border-brand peer" placeholder=" " required />
-                    <label htmlFor="floating_text" className="absolute text-sm text-body duration-300 transform -translate-y-6 scale-75 top-3 -z-10 origin-[0] peer-focus:start-0 peer-focus:text-fg-brand peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-6 rtl:peer-focus:translate-x-1/4 rtl:peer-focus:left-auto">Password</label>
-                </div>
-                <button type="submit" className={`cursor-pointer w-full mt-6 text-white bg-brand box-border border border-transparent shadow-xs font-medium rounded-base text-sm px-4 py-2.5 ${!isSubmitted ? 'disabled bg-neutral-600' : null}`}>{!isSubmitted ? 'Loging in...' : 'Login'}</button>
-                <p className="text-neutral-400 mt-6 flex gap-1">New user?
-                    <Link className="hover:underline text-blue-600 font-medium" to="/signup">Signup</Link>
-                </p>
-            </form>
-        </div>
-    )
-}
+  }
 
-export default Login
+  return (
+    <div className="flex flex-1 items-center justify-center px-4 py-12">
+      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8">
+        <h1 className="text-2xl font-bold text-slate-900">Sign in</h1>
+        {error && <p className="mt-3 rounded-xl bg-rose-50 p-3 text-sm text-rose-700">{error}</p>}
+        <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+          <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm" />
+          <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Password" className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm" />
+          <div className="text-right text-xs">
+            <Link to="/forgot-password" className="font-semibold text-blue-600 hover:underline">Forgot password?</Link>
+          </div>
+          <button disabled={loading} className="w-full rounded-xl bg-blue-600 py-2.5 text-sm font-semibold text-white hover:bg-blue-700">
+            {loading ? 'Signing in...' : 'Sign in'}
+          </button>
+        </form>
+        <button
+          type="button"
+          onClick={async () => {
+            try {
+              await loginWithGoogle({ email: 'student.google@university.edu', fullName: 'Google Student', googleId: `g_${Date.now()}` })
+              navigate('/profile', { replace: true })
+            } catch (err) {
+              setError(err.message)
+            }
+          }}
+          className="mt-3 w-full rounded-xl border border-slate-200 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+        >
+          Continue with Google
+        </button>
+        <p className="mt-5 text-center text-sm text-slate-500">
+          New here? <Link to="/signup" className="font-semibold text-blue-600 hover:underline">Create account</Link>
+        </p>
+      </div>
+    </div>
+  )
+}

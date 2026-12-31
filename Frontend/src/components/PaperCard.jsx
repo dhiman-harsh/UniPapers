@@ -1,21 +1,38 @@
-import { Link } from "react-router-dom"
+import { Link } from 'react-router-dom'
+import { ArrowBigUp, Download, FileText } from 'lucide-react'
 
-const PaperCard = ({paperId, subjectName, program, semester, course, year, createdBy}) => {
-    return (
-        <Link to={`/papers/${paperId}`} className="rounded-md px-4 py-3 flex flex-col gap-1 bg-neutral-100 border border-gray-300 hover:border-gray-400">
-            <div className="font-semibold text-lg capitalize">{subjectName}</div>
-            <div className="tags flex flex-wrap gap-2 text-xs">
-                <div className="rounded-full px-1.5 uppercase bg-neutral-200 text-neutral-700">{program}</div>
-                <div className="rounded-full px-1.5 bg-neutral-200 text-neutral-700">Sem {semester}</div>
-                <div className="rounded-full px-1.5 capitalize bg-neutral-200 text-neutral-700">{course}</div>
-                <div className="rounded-full px-1.5 bg-neutral-200 text-neutral-700">{year}</div>
-            </div>
-            {
-                createdBy ? <Link to={`/user/${JSON.parse(createdBy)._id}`} className="text-sm text-neutral-700">by <span className="font-medium">{JSON.parse(createdBy).fullName}</span></Link> :
-                <div className="text-sm">by Anonymous</div>
-            }
-        </Link>
-    )
+export default function PaperCard({ paper }) {
+  return (
+    <Link
+      to={`/papers/${paper._id}`}
+      className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 transition hover:border-blue-300 hover:shadow-sm"
+    >
+      <div>
+        <div className="flex items-center justify-between gap-2 text-xs font-medium text-blue-600">
+          <span className="uppercase">{paper.program} · Sem {paper.semester}</span>
+          <span>{paper.year}</span>
+        </div>
+        <h3 className="mt-2 text-base font-semibold uppercase text-slate-900 line-clamp-2">
+          {paper.subjectName}
+        </h3>
+        <p className="mt-1 text-xs uppercase text-slate-500">
+          {paper.course || 'other'} · {paper.examType || 'End Sem'}
+        </p>
+      </div>
+
+      <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs text-slate-500">
+        <span className="inline-flex items-center gap-1">
+          <FileText size={14} /> {paper.paperUrl?.length || 1} file(s)
+        </span>
+        <div className="flex items-center gap-3">
+          <span className="inline-flex items-center gap-1">
+            <ArrowBigUp size={15} /> {paper.upvotes || 0}
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <Download size={14} /> {paper.downloads || 0}
+          </span>
+        </div>
+      </div>
+    </Link>
+  )
 }
-
-export default PaperCard

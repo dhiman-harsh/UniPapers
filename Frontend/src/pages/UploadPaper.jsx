@@ -1,103 +1,153 @@
-import { useContext, useState } from "react"
-import { authContext } from "../../context/Auth"
+import { useContext, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { authContext } from '../../context/Auth.jsx'
+import { COURSE_OPTIONS, uploadPaper } from '../lib/papersStore'
 
-const UploadPaper = () => {
-    const { token, user } = useContext(authContext)
+export default function UploadPaper() {
+  const { token, isLoggedIn, logout } = useContext(authContext)
+  const [form, setForm] = useState({
+    subjectName: '',
+    program: 'bca',
+    course: 'core',
+    semester: '1',
+    year: String(new Date().getFullYear()),
+    examType: 'End Sem',
+  })
+  const [files, setFiles] = useState([])
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+  const [duplicateId, setDuplicateId] = useState('')
+  const [success, setSuccess] = useState('')
 
-    const [subjectName, setSubjectName] = useState()
-    const [program, setProgram] = useState()
-    const [course, setCourse] = useState()
-    const [semester, setSemester] = useState()
-    const [year, setYear] = useState()
-    const [files, setFiles] = useState()
-    const [createdBy, setCreatedBy] = useState({ fullName: user.fullName, _id: user._id })
-
-    const [isSubmitted, setIsSubmitted] = useState(true)
-
-    const makeFieldsEmpty = () => {
-        setSubjectName('')
-        setProgram('')
-        setCourse('')
-        setSemester('')
-        setYear('')
-        setFiles('')
-        const fileInput = document.getElementById('multiple_files')
-        fileInput.value = ''
-    }
-
-    const handleFile = (e) => {
-        setFiles([...e.target.files])
-    }
-
-    const handleSubmit = async (e) => {
-        setIsSubmitted(false)
-        e.preventDefault()
-        const formData = new FormData()
-        files.forEach(file => {
-            formData.append("files", file)
-        })
-        formData.append("subjectName", subjectName.toLowerCase())
-        formData.append("program", program.toLowerCase())
-        formData.append("course", course.toLowerCase())
-        formData.append("semester", semester)
-        formData.append("year", year)
-        formData.append("createdBy", createdBy)
-
-        try {
-            const response = await fetch(`${import.meta.env.VITE_API_URL}/paper/upload`, {
-                method: 'POST',
-                headers: {
-                    Authorization: `Bearer ${token}`,
-                },
-                body: formData,
-            })
-            console.log(response.body)
-            if (response.ok) {
-                alert('Files successfully uploaded!');
-            } else {
-                alert('Server error during upload.');
-            }
-            makeFieldsEmpty()
-        } catch (err) {
-            console.error("network error:", err)
-        }
-        setIsSubmitted(true)
-    }
-
+  if (!isLoggedIn) {
     return (
-        <div className="flex-1 flex flex-col justify-center items-center gap-6">
-            <h1 className="font-semibold text-3xl">Upload Paper</h1>
-            <form className="w-full px-8 md:px-0 max-w-md md:mx-auto" onSubmit={handleSubmit}>
-                <div className="relative z-0 w-full mb-5 group">
-                    <input value={subjectName} onChange={e => setSubjectName(e.target.value)} type="text" name="subjectName" id="floating_text" className="block py-2.5 px-0 w-full text-sm text-heading bg-transparent border-0 border-b-2 border-default-medium appearance-none focus:outline-none focus:ring-0 focus:border-brand peer" placeholder=" " required />
-                    <label htmlFor="floating_text" className="absolute text-sm text-body duration-300 transform -translate-y-6 scale-75 top-3 -z-10 origin-[0] peer-focus:start-0 peer-focus:text-fg-brand peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-6 rtl:peer-focus:translate-x-1/4 rtl:peer-focus:left-auto">Subject Name</label>
-                </div>
-                <div className="relative z-0 w-full mb-5 group">
-                    <input value={program} onChange={e => setProgram(e.target.value)} type="text" name="program" id="floating_text" className="block py-2.5 px-0 w-full text-sm text-heading bg-transparent border-0 border-b-2 border-default-medium appearance-none focus:outline-none focus:ring-0 focus:border-brand peer" placeholder=" " required />
-                    <label htmlFor="floating_text" className="absolute text-sm text-body duration-300 transform -translate-y-6 scale-75 top-3 -z-10 origin-[0] peer-focus:start-0 peer-focus:text-fg-brand peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-6 rtl:peer-focus:translate-x-1/4 rtl:peer-focus:left-auto">Program (Ex. BA, BCA etc.)</label>
-                </div>
-                <div className="relative z-0 w-full mb-5 group">
-                    <input value={course} onChange={e => setCourse(e.target.value)} type="text" name="Course" id="floating_repeat_text" className="block py-2.5 px-0 w-full text-sm text-heading bg-transparent border-0 border-b-2 border-default-medium appearance-none focus:outline-none focus:ring-0 focus:border-brand peer" placeholder=" " required />
-                    <label htmlFor="floating_repeat_text" className="absolute text-sm text-body duration-300 transform -translate-y-6 scale-75 top-3 -z-10 origin-[0] peer-focus:start-0 peer-focus:text-fg-brand peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-6 rtl:peer-focus:translate-x-1/4 rtl:peer-focus:left-auto">Course (Ex. AEC, VAC, Other etc.)</label>
-                </div>
-                <div className="grid md:grid-cols-2 md:gap-6">
-                    <div className="relative z-0 w-full mb-5 group">
-                        <input value={semester} onChange={e => setSemester(e.target.value)} type="number" name="semester" id="floating_first_name" className="block py-2.5 px-0 w-full text-sm text-heading bg-transparent border-0 border-b-2 border-default-medium appearance-none focus:outline-none focus:ring-0 focus:border-brand peer" placeholder=" " required />
-                        <label htmlFor="floating_first_name" className="absolute text-sm text-body duration-300 transform -translate-y-6 scale-75 top-3 -z-10 origin-[0] peer-focus:start-0 peer-focus:text-fg-brand peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-6 rtl:peer-focus:translate-x-1/4 rtl:peer-focus:left-auto">Semester (Ex. 5)</label>
-                    </div>
-                    <div className="relative z-0 w-full mb-5 group">
-                        <input value={year} onChange={e => setYear(e.target.value)} type="number" name="floating_last_name" id="floating_last_name" className="block py-2.5 px-0 w-full text-sm text-heading bg-transparent border-0 border-b-2 border-default-medium appearance-none focus:outline-none focus:ring-0 focus:border-brand peer" placeholder=" " required />
-                        <label htmlFor="floating_last_name" className="absolute text-sm text-body duration-300 transform -translate-y-6 scale-75 top-3 -z-10 origin-[0] peer-focus:start-0 peer-focus:text-fg-brand peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-6 rtl:peer-focus:translate-x-1/4 rtl:peer-focus:left-auto">Year (Ex. 2026)</label>
-                    </div>
-                </div>
-                <div>
-                    {/* <label class="block mb-2.5 text-sm font-medium text-heading" for="multiple_files">Upload multiple files</label> */}
-                    <input class="cursor-pointer bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-base focus:ring-brand focus:border-brand block w-full shadow-xs placeholder:text-body" id="multiple_files" type="file" multiple onChange={handleFile} />
-                </div>
-                <button type="submit" className={`w-full mt-6 text-white bg-brand box-border shadow-xs font-medium leading-5 rounded-base text-sm px-4 py-2.5 ${!isSubmitted ? 'disabled bg-neutral-600' : null}`}>{isSubmitted ? 'Submit' : 'Submitting...'}</button>
-            </form>
-        </div>
+      <div className="mx-auto max-w-md px-4 py-16 text-center">
+        <h1 className="text-xl font-bold text-slate-900">Sign in required</h1>
+        <p className="mt-2 text-sm text-slate-500">Login to upload question papers.</p>
+        <Link to="/login" className="mt-4 inline-block rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white">
+          Go to Login
+        </Link>
+      </div>
     )
-}
+  }
 
-export default UploadPaper
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    setError('')
+    setDuplicateId('')
+    setSuccess('')
+
+    if (!files.length) return setError('Please attach at least one PDF or image.')
+
+    const fd = new FormData()
+    Object.entries(form).forEach(([k, v]) => fd.append(k, v))
+    files.forEach((f) => fd.append('files', f))
+
+    setLoading(true)
+    try {
+      await uploadPaper(fd, token, logout)
+      setSuccess('Paper submitted for admin verification.')
+      setFiles([])
+    } catch (err) {
+      setError(err.message)
+      if (err.data?.duplicate && err.data?.existingId) {
+        setDuplicateId(err.data.existingId)
+      }
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return (
+    <div className="mx-auto w-full max-w-2xl px-4 py-10">
+      <div className="rounded-2xl border border-slate-200 bg-white p-7">
+        <h1 className="text-2xl font-bold text-slate-900">Upload Question Paper</h1>
+        <p className="mt-1 text-sm text-slate-500">Duplicate files are automatically blocked via SHA-256.</p>
+
+        {error && (
+          <div className="mt-4 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-sm text-rose-700">
+            {error}
+            {duplicateId && (
+              <Link to={`/papers/${duplicateId}`} className="ml-2 font-semibold underline">
+                View existing paper
+              </Link>
+            )}
+          </div>
+        )}
+        {success && (
+          <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-sm text-emerald-700">
+            {success}
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+          <input
+            required
+            value={form.subjectName}
+            onChange={(e) => setForm({ ...form, subjectName: e.target.value })}
+            placeholder="Subject name (e.g. Operating Systems)"
+            className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm"
+          />
+          <div className="grid grid-cols-2 gap-3">
+            <input
+              required
+              value={form.program}
+              onChange={(e) => setForm({ ...form, program: e.target.value })}
+              placeholder="Program (bca, btech)"
+              className="rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm"
+            />
+            <select
+              value={form.course}
+              onChange={(e) => setForm({ ...form, course: e.target.value })}
+              className="rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm"
+            >
+              {COURSE_OPTIONS.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
+            </select>
+          </div>
+          <div className="grid grid-cols-3 gap-3">
+            <input
+              type="number"
+              min={1}
+              max={8}
+              value={form.semester}
+              onChange={(e) => setForm({ ...form, semester: e.target.value })}
+              className="rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm"
+            />
+            <input
+              type="number"
+              min={2000}
+              max={2035}
+              value={form.year}
+              onChange={(e) => setForm({ ...form, year: e.target.value })}
+              className="rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm"
+            />
+            <select
+              value={form.examType}
+              onChange={(e) => setForm({ ...form, examType: e.target.value })}
+              className="rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm"
+            >
+              <option>End Sem</option>
+              <option>Mid Sem</option>
+              <option>Practical</option>
+              <option>Practical / End</option>
+            </select>
+          </div>
+          <input
+            type="file"
+            multiple
+            accept="application/pdf,image/*"
+            onChange={(e) => setFiles(Array.from(e.target.files || []))}
+            className="w-full rounded-xl border border-slate-200 p-2.5 text-sm"
+          />
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full rounded-xl bg-blue-600 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
+          >
+            {loading ? 'Uploading...' : 'Submit for verification'}
+          </button>
+        </form>
+      </div>
+    </div>
+  )
+}
