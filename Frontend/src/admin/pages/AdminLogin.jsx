@@ -1,13 +1,14 @@
-import { useState, useEffect, useContext } from 'react'
+import { useState, useContext } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   User, Lock, Eye, EyeOff, Loader2, ShieldAlert, ArrowLeft,
 } from 'lucide-react'
 import { AdminContext } from '../context/AdminContextProvider.jsx'
 
+const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000'
 
 export default function AdminLogin() {
-  const { admin, adminLogin, adminLogout } = useContext(AdminContext)
+  const { adminLogin } = useContext(AdminContext)
   const navigate = useNavigate()
 
   const [username, setUsername] = useState('')
@@ -27,26 +28,20 @@ export default function AdminLogin() {
 
     setLoading(true)
     try {
-      // await new Promise((r) => setTimeout(r, 800))
-      // api call
-      const payload = {
-        username: username,
-        password: password
-      }
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/admin`, {
+      const response = await fetch(`${API_BASE}/admin/login`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(payload)
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: username.trim(), password }),
       })
 
       const result = await response.json()
-      if (result.success) {
-        localStorage.setItem("sessionId", result.id)
-        adminLogin(result.id)
-        navigate("/admin", { replace: true })
+      if (!response.ok || !result.success || !result.id) {
+        setError(result.message || 'Invalid admin credentials.')
+        return
       }
+
+      adminLogin(result.id)
+      navigate('/admin', { replace: true })
     } catch (err) {
       setError(err.message || 'Something went wrong. Please try again.')
     } finally {
@@ -55,10 +50,10 @@ export default function AdminLogin() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-100 via-slate-50 to-indigo-50 px-4 py-10">
+    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-100 via-slate-50 to-blue-50 px-4 py-10">
       <div className="w-full max-w-md">
-        {/* Back to site */}
         <button
+          type="button"
           onClick={() => navigate('/')}
           className="mb-6 inline-flex items-center gap-1.5 text-sm text-slate-500 transition-colors hover:text-slate-800"
         >
@@ -66,17 +61,13 @@ export default function AdminLogin() {
         </button>
 
         <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
-          {/* Header */}
           <div className="mb-8 flex flex-col items-center text-center">
             <h1 className="mt-4 text-xl font-semibold text-slate-900">
               Admin sign in
             </h1>
-            <p className="mt-1 text-sm text-slate-500">
-              Restricted access.
-            </p>
+            <p className="mt-1 text-sm text-slate-500">Restricted access.</p>
           </div>
 
-          {/* Error banner */}
           {error && (
             <div className="mb-5 flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2.5 text-sm text-rose-700">
               <ShieldAlert size={16} className="mt-0.5 shrink-0" />
@@ -85,12 +76,8 @@ export default function AdminLogin() {
           )}
 
           <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-            {/* username */}
             <div>
-              <label
-                htmlFor="username"
-                className="mb-1.5 block text-sm font-medium text-slate-700"
-              >
+              <label htmlFor="username" className="mb-1.5 block text-sm font-medium text-slate-700">
                 Username
               </label>
               <div className="relative">
@@ -100,23 +87,19 @@ export default function AdminLogin() {
                 />
                 <input
                   id="username"
-                  type="username"
+                  type="text"
                   autoComplete="username"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   placeholder="Enter your username"
-                  className="w-full rounded-lg border border-slate-200 bg-white py-2.5 pl-10 pr-3 text-sm text-slate-800 outline-none transition-colors placeholder:text-slate-400 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100"
+                  className="w-full rounded-lg border border-slate-200 bg-white py-2.5 pl-10 pr-3 text-sm text-slate-800 outline-none transition-colors placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                   disabled={loading}
                 />
               </div>
             </div>
 
-            {/* Password */}
             <div>
-              <label
-                htmlFor="password"
-                className="mb-1.5 block text-sm font-medium text-slate-700"
-              >
+              <label htmlFor="password" className="mb-1.5 block text-sm font-medium text-slate-700">
                 Password
               </label>
               <div className="relative">
@@ -131,7 +114,7 @@ export default function AdminLogin() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Enter your password"
-                  className="w-full rounded-lg border border-slate-200 bg-white py-2.5 pl-10 pr-10 text-sm text-slate-800 outline-none transition-colors placeholder:text-slate-400 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100"
+                  className="w-full rounded-lg border border-slate-200 bg-white py-2.5 pl-10 pr-10 text-sm text-slate-800 outline-none transition-colors placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                   disabled={loading}
                 />
                 <button
@@ -146,11 +129,10 @@ export default function AdminLogin() {
               </div>
             </div>
 
-            {/* Submit */}
             <button
               type="submit"
               disabled={loading}
-              className="mt-2 flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-200 disabled:cursor-not-allowed disabled:opacity-70"
+              className="mt-2 flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-200 disabled:cursor-not-allowed disabled:opacity-70"
             >
               {loading ? (
                 <>
